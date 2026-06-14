@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#E24B4A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WC Manager">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Channel Manager ⚽</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --red:#E24B4A;--rdd:#A32D2D;
+  --bg:#f5f5f7;--card:#fff;--brd:#e0e0e0;
+  --t1:#1a1a1a;--t2:#666;--t3:#999;
+  --gbg:#EAF3DE;--gfg:#3B6D11;
+  --abg:#FAEEDA;--afg:#854F0B;
+  --rbg:#FCEBEB;--rfg:#A32D2D;
+  --bbg:#E6F1FB;--bfg:#185FA5;
+  --pbg:#EEEDFE;--pfg:#3C3489;
+  --R:12px;--r:8px
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#111;--card:#1c1c1e;--brd:#2c2c2e;
+  --t1:#f2f2f7;--t2:#aeaeb2;--t3:#48484a;
+  --gbg:#1c2e0f;--gfg:#7ec245;--abg:#2e1f06;--afg:#f0a830;
+  --rbg:#2e0a0a;--rfg:#ff6b6b;--bbg:#0a1f33;--bfg:#5baef5;--pbg:#1a1840;--pfg:#a09af7
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--t1);min-height:100dvh;overflow-x:hidden}
+
+/* HEADER */
+.hdr{background:var(--red);color:#fff;padding:env(safe-area-inset-top,0) 0 0;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hdr-inner{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.logo{width:36px;height:36px;background:rgba(255,255,255,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.hdr-t{font-size:16px;font-weight:700}
+.hdr-s{font-size:11px;opacity:.8;margin-top:1px}
+.badge-live{margin-left:auto;background:rgba(255,255,255,.25);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+/* TABS */
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--brd);position:sticky;top:60px;z-index:99}
+.tab{flex:1;padding:10px 2px 8px;font-size:10px;border:none;background:none;cursor:pointer;color:var(--t2);font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px;border-bottom:2.5px solid transparent;transition:color .15s}
+.tab .ic{font-size:20px;line-height:1}
+.tab.on{color:var(--red);border-bottom-color:var(--red);font-weight:600}
+
+/* SECTIONS */
+.sec{display:none;padding:14px 12px 100px;max-width:600px;margin:0 auto;animation:fadeIn .2s}
+.sec.on{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* CARD */
+.card{background:var(--card);border:1px solid var(--brd);border-radius:var(--R);padding:14px;margin-bottom:12px}
+.ct{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--t1)}
+
+/* FORM */
+input,textarea,select{width:100%;padding:11px 13px;border:1.5px solid var(--brd);border-radius:var(--r);background:var(--bg);color:var(--t1);font-size:14px;font-family:inherit;outline:none;transition:border-color .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--red)}
+textarea{resize:vertical;min-height:72px;line-height:1.5}
+.row2{display:flex;gap:8px;margin-top:8px}
+.row2 select{flex:1}
+.btn{width:100%;padding:13px;border:none;border-radius:var(--r);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:10px;transition:all .15s}
+.btn-p{background:var(--red);color:#fff}
+.btn-p:active{background:var(--rdd)}
+.btn-s{background:var(--bg);color:var(--t1);border:1.5px solid var(--brd)}
+.btn-sm{display:inline-flex;align-items:center;padding:6px 12px;font-size:12px;font-weight:600;border-radius:20px;cursor:pointer;font-family:inherit;border:1.5px solid var(--brd);background:var(--bg);color:var(--t2)}
+
+/* BADGE */
+.bdg{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:600;display:inline-block}
+.gr{background:var(--gbg);color:var(--gfg)}.am{background:var(--abg);color:var(--afg)}
+.rd{background:var(--rbg);color:var(--rfg)}.bl{background:var(--bbg);color:var(--bfg)}
+.pu{background:var(--pbg);color:var(--pfg)}
+
+/* TASK ITEM */
+.titem{display:flex;align-items:flex-start;gap:10px;padding:13px 0;border-bottom:1px solid var(--brd)}
+.titem:last-child{border-bottom:none}
+.titem.done .ttitle{text-decoration:line-through;color:var(--t3)}
+.chk{width:24px;height:24px;border:2px solid var(--brd);border-radius:7px;cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all .15s}
+.chk.on{background:var(--red);border-color:var(--red);color:#fff}
+.ttitle{font-size:14px;font-weight:500;line-height:1.4}
+.tmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.tdate{font-size:11px;color:var(--t3)}
+.delbtn{background:none;border:none;color:var(--t3);font-size:20px;cursor:pointer;padding:2px 4px;flex-shrink:0;line-height:1}
+
+/* IDEA CARD */
+.icard{border-left:3.5px solid var(--red);padding:12px 14px;background:var(--bg);border-radius:0 var(--r) var(--r) 0;margin-bottom:10px}
+
+/* AI SECTION */
+.wcbanner{background:linear-gradient(135deg,#0f3d1a,#0a2d5e);border-radius:var(--R);padding:16px;margin-bottom:14px;display:flex;align-items:center;gap:14px}
+.wcball{font-size:36px}
+.wct{color:#fff;font-size:16px;font-weight:700}
+.wcs{color:rgba(255,255,255,.65);font-size:12px;margin-top:3px}
+.keybtn{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;padding:8px 13px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600;flex-shrink:0}
+.mode-row{display:flex;gap:8px;margin-bottom:14px}
+.mbtn{flex:1;padding:11px;font-size:13px;border:1.5px solid var(--brd);border-radius:var(--r);background:var(--bg);cursor:pointer;color:var(--t2);font-family:inherit;font-weight:600;transition:all .15s}
+.mbtn.on{background:var(--red);color:#fff;border-color:var(--red)}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.qbtn{padding:11px 8px;font-size:12px;border:1.5px solid var(--brd);border-radius:var(--r);background:var(--card);cursor:pointer;color:var(--t1);font-family:inherit;line-height:1.35;font-weight:500;text-align:center}
+.qbtn:active{background:var(--bg)}
+.airesp{background:var(--bg);border-radius:var(--r);padding:14px;font-size:14px;line-height:1.75;margin-top:12px;border:1px solid var(--brd);word-break:break-word}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-4px;margin-right:7px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ksaved{display:inline-flex;align-items:center;gap:6px;background:var(--gbg);color:var(--gfg);border-radius:20px;padding:5px 13px;font-size:12px;font-weight:700;margin:0 0 12px}
+.ksaved.h{display:none}
+
+/* MATCHES */
+.mcard{background:var(--card);border:1px solid var(--brd);border-radius:var(--R);padding:14px;margin-bottom:10px}
+.mdh{font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin:16px 0 8px;padding-left:2px}
+.mteams{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.mteam{flex:1;font-size:14px;font-weight:700;line-height:1.3}
+.mteam.rr{text-align:right}
+.mscr{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.sbox{background:var(--bg);border:1.5px solid var(--brd);border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.sbox.has{background:var(--red);color:#fff;border-color:var(--red)}
+.ssep{font-size:13px;color:var(--t3);font-weight:700}
+.mmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mst{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:700}
+.st-live{background:var(--rbg);color:var(--rfg)}
+.st-ft{background:var(--gbg);color:var(--gfg)}
+.st-sc{background:var(--bbg);color:var(--bfg)}
+.mven{font-size:11px;color:var(--t3)}
+.mtime{font-size:11px;color:var(--t3);margin-left:auto}
+.mgrp{font-size:11px;color:var(--t3);font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.fbtn{flex-shrink:0;padding:7px 16px;font-size:12px;font-weight:600;border:1.5px solid var(--brd);border-radius:20px;background:var(--bg);cursor:pointer;color:var(--t2);font-family:inherit;white-space:nowrap}
+.fbtn.on{background:var(--red);color:#fff;border-color:var(--red)}
+.rfrow{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.refbtn{display:flex;align-items:center;gap:7px;background:var(--card);border:1.5px solid var(--brd);border-radius:var(--r);padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;color:var(--t2);font-family:inherit}
+.refbtn:active{background:var(--bg)}
+.spinning{animation:sp .9s linear infinite;display:inline-block}
+.lupd{font-size:11px;color:var(--t3);margin-left:auto}
+.merror{background:var(--abg);border:1px solid var(--afg);border-radius:var(--r);padding:12px;font-size:13px;color:var(--afg);margin-bottom:12px;line-height:1.5;display:none}
+
+/* STATS */
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stcard{background:var(--card);border:1px solid var(--brd);border-radius:var(--R);padding:16px}
+.stval{font-size:30px;font-weight:800;color:var(--red)}
+.stlbl{font-size:12px;color:var(--t2);margin-top:3px;font-weight:500}
+.notes{background:var(--bg);border-radius:var(--r);padding:13px;font-size:14px;line-height:1.7;min-height:110px;cursor:text;outline:none;border:1.5px solid var(--brd)}
+.notes:focus{border-color:var(--red)}
+.pbar-wrap{background:var(--bg);border-radius:20px;height:10px;overflow:hidden;margin-top:8px}
+.pbar-fill{height:100%;background:var(--red);border-radius:20px;transition:width .5s}
+
+/* OVERLAY */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.ov.h{display:none}
+.ocard{background:var(--card);border-radius:var(--R);padding:24px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.ot{font-size:18px;font-weight:800;margin-bottom:8px}
+.os{font-size:13px;color:var(--t2);margin-bottom:18px;line-height:1.55}
+.step{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.stepn{width:24px;height:24px;background:var(--red);color:#fff;border-radius:50%;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.stept{font-size:13px;color:var(--t2);line-height:1.45}
+.stept a{color:var(--red);font-weight:700;text-decoration:none}
+.kinp-wrap{position:relative;margin:18px 0 12px}
+.kinp-wrap input{padding-right:48px;font-size:13px;letter-spacing:.02em}
+.eyeb{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:20px;color:var(--t2);line-height:1}
+
+/* EMPTY */
+.empty{text-align:center;color:var(--t3);font-size:14px;padding:36px 0}
+.empi{font-size:40px;margin-bottom:10px}
+</style>
+</head>
+<body>
+
+<!-- OVERLAY KEY -->
+<div class="ov h" id="ov">
+  <div class="ocard">
+    <div class="ot">🔑 Ρύθμιση AI</div>
+    <div class="os">Δωρεάν Anthropic API key για το AI. Αποθηκεύεται μόνο στο κινητό σου — κανείς δεν το βλέπει.</div>
+    <div class="step"><div class="stepn">1</div><div class="stept">Πήγαινε στο <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → Sign up</div></div>
+    <div class="step"><div class="stepn">2</div><div class="stept"><b>API Keys → Create Key</b> → Αντέγραψε το key</div></div>
+    <div class="step"><div class="stepn">3</div><div class="stept">Επικόλλησέ το παρακάτω</div></div>
+    <div class="kinp-wrap">
+      <input type="password" id="ki" placeholder="sk-ant-..." autocomplete="off" spellcheck="false">
+      <button class="eyeb" onclick="toggleEye()">👁</button>
+    </div>
+    <button class="btn btn-p" onclick="saveKey()">💾 Αποθήκευση</button>
+    <button class="btn btn-s" onclick="closeOv()" style="margin-top:8px">Αργότερα</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="logo">▶️</div>
+    <div><div class="hdr-t">Channel Manager</div><div class="hdr-s">World Cup 2026</div></div>
+    <div class="badge-live">🔴 WC26</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab on" onclick="go('tasks',this)"><span class="ic">☑️</span>Tasks</button>
+  <button class="tab" onclick="go('ideas',this)"><span class="ic">💡</span>Ιδέες</button>
+  <button class="tab" onclick="go('ai',this)"><span class="ic">⚽</span>AI</button>
+  <button class="tab" onclick="go('matches',this)"><span class="ic">🏟</span>Αγώνες</button>
+  <button class="tab" onclick="go('stats',this)"><span class="ic">📊</span>Stats</button>
+</div>
+
+<!-- TASKS -->
+<div id="s-tasks" class="sec on">
+  <div class="card">
+    <div class="ct">➕ Νέο Task</div>
+    <input type="text" id="nt" placeholder="π.χ. Βίντεο Αργεντινή vs Ισπανία" onkeydown="if(event.key==='Enter')addTask()">
+    <div class="row2">
+      <select id="tp"><option value="high">🔴 Υψηλή</option><option value="med" selected>🟡 Μεσαία</option><option value="low">🟢 Χαμηλή</option></select>
+      <select id="tc"><option>⚽ WC2026</option><option>🎬 Παραγωγή</option><option>✂️ Editing</option><option>📢 Marketing</option><option>📊 Ανάλυση</option></select>
+    </div>
+    <button class="btn btn-p" onclick="addTask()">Προσθήκη Task</button>
+  </div>
+  <div id="tlist"></div>
+</div>
+
+<!-- IDEAS -->
+<div id="s-ideas" class="sec">
+  <div class="card">
+    <div class="ct">🎬 Νέα Ιδέα Βίντεο</div>
+    <input type="text" id="iti" placeholder="Τίτλος βίντεο" style="margin-bottom:8px">
+    <textarea id="itn" placeholder="Σημειώσεις, keywords, ιδέες..."></textarea>
+    <div class="row2">
+      <select id="ist"><option value="idea">💡 Ιδέα</option><option value="script">📝 Script</option><option value="filming">🎬 Γύρισμα</option><option value="editing">✂️ Editing</option><option value="ready">✅ Έτοιμο</option></select>
+    </div>
+    <button class="btn btn-p" onclick="addIdea()">Αποθήκευση</button>
+  </div>
+  <div id="ilist"></div>
+</div>
+
+<!-- AI -->
+<div id="s-ai" class="sec">
+  <div class="wcbanner">
+    <div class="wcball">⚽</div>
+    <div style="flex:1"><div class="wct">World Cup 2026 AI</div><div class="wcs">Ξεκίνησε 11 Ιουνίου — 48 ομάδες</div></div>
+    <button class="keybtn" onclick="openOv()" id="kbtn">🔑 Key</button>
+  </div>
+  <div class="ksaved h" id="kbadge">✅ AI ενεργό</div>
+  <div class="mode-row">
+    <button class="mbtn on" id="mwc" onclick="setMode('wc')">⚽ World Cup</button>
+    <button class="mbtn" id="mge" onclick="setMode('gen')">🎬 Γενικό</button>
+  </div>
+  <div id="qwc" class="qgrid">
+    <button class="qbtn" onclick="qp('Δώσε μου 5 hot ιδέες για βίντεο YouTube για το World Cup 2026 που θα έχουν πολλά views')">💡 Hot ιδέες</button>
+    <button class="qbtn" onclick="qp('Ποιοι παίκτες του World Cup 2026 κάνουν viral τώρα;')">⭐ Viral παίκτες</button>
+    <button class="qbtn" onclick="qp('Γράψε clickbait τίτλους YouTube για WC2026 στα ελληνικά')">📌 Clickbait τίτλοι</button>
+    <button class="qbtn" onclick="qp('Ποιες ομάδες WC2026 ενδιαφέρουν το ελληνικό κοινό;')">🇬🇷 GR κοινό</button>
+    <button class="qbtn" onclick="qp('Ιδέες για σειρά βίντεο για όλο το World Cup 2026 από groups έως τελικό')">📺 Σειρά βίντεο</button>
+    <button class="qbtn" onclick="qp('Τι controversy υπάρχει στο WC2026 για opinion video;')">🔥 Drama</button>
+  </div>
+  <div id="qge" class="qgrid" style="display:none">
+    <button class="qbtn" onclick="qp('5 ιδέες βίντεο που θα κάνουν views')">💡 Ιδέες</button>
+    <button class="qbtn" onclick="qp('Tips για να αυξήσω subscribers γρήγορα')">📈 Ανάπτυξη</button>
+    <button class="qbtn" onclick="qp('Ιδέες για thumbnail που κάνει κλικ')">🖼 Thumbnail</button>
+    <button class="qbtn" onclick="qp('Πώς να γράψω καλό script για YouTube βίντεο')">📝 Script</button>
+  </div>
+  <textarea id="ap" placeholder="Ρώτα οτιδήποτε για το World Cup 2026..." style="min-height:75px;margin-bottom:10px"></textarea>
+  <button class="btn btn-p" onclick="askAI()" id="aibtn">Ρώτα το AI ↗</button>
+  <div id="aiout"></div>
+</div>
+
+<!-- MATCHES -->
+<div id="s-matches" class="sec">
+  <div class="merror" id="merr"></div>
+  <div class="filters">
+    <button class="fbtn on" onclick="setF('all',this)">🌍 Όλοι</button>
+    <button class="fbtn" onclick="setF('live',this)">🔴 Live</button>
+    <button class="fbtn" onclick="setF('ft',this)">✅ Τελικά</button>
+    <button class="fbtn" onclick="setF('sched',this)">🗓 Επόμενοι</button>
+  </div>
+  <div class="rfrow">
+    <button class="refbtn" onclick="loadMatches()" id="rbtn"><span id="rico">🔄</span> Ανανέωση</button>
+    <span class="lupd" id="lupd"></span>
+  </div>
+  <div id="mlist"><div class="empty"><div class="empi">🏟</div>Πάτα Ανανέωση για να φορτωθούν<br>τα αποτελέσματα</div></div>
+</div>
+
+<!-- STATS -->
+<div id="s-stats" class="sec">
+  <div class="sgrid">
+    <div class="stcard"><div class="stval" id="sv1">0</div><div class="stlbl">Συνολικά tasks</div></div>
+    <div class="stcard"><div class="stval" id="sv2">0</div><div class="stlbl">Ολοκληρωμένα</div></div>
+    <div class="stcard"><div class="stval" id="sv3">0</div><div class="stlbl">Ιδέες βίντεο</div></div>
+    <div class="stcard"><div class="stval" id="sv4">0</div><div class="stlbl">Έτοιμα βίντεο</div></div>
+  </div>
+  <div class="card">
+    <div class="ct">📝 Σημειώσεις Καναλιού</div>
+    <div class="notes" contenteditable="true" id="notesarea" oninput="saveNotes()"></div>
+  </div>
+  <div class="card">
+    <div class="ct">🎯 Στόχος WC2026</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <input type="number" id="gti" placeholder="10" style="width:80px">
+      <span style="font-size:13px;color:var(--t2)">βίντεο έως τελικό (19 Ιουλ)</span>
+    </div>
+    <button class="btn-sm" onclick="setGoal()">Αποθήκευση στόχου</button>
+    <div id="gbar" style="display:none;margin-top:14px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--t2);margin-bottom:5px">
+        <span id="glbl"></span><span id="gpct"></span>
+      </div>
+      <div class="pbar-wrap"><div class="pbar-fill" id="gfill" style="width:0"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+let T=JSON.parse(localStorage.getItem('yt_T')||'[]');
+let I=JSON.parse(localStorage.getItem('yt_I')||'[]');
+let G=parseInt(localStorage.getItem('yt_G')||'0');
+let aiMode='wc', mF='all', mCache=[];
+
+// ── NAV ──
+function go(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('s-'+id).classList.add('on');
+  btn.classList.add('on');
+  if(id==='stats')renderStats();
+  if(id==='matches'&&!mCache.length)loadMatches();
+}
+
+// ── UTILS ──
+function sv(){localStorage.setItem('yt_T',JSON.stringify(T));localStorage.setItem('yt_I',JSON.stringify(I));updSt()}
+function saveNotes(){localStorage.setItem('yt_N',document.getElementById('notesarea').innerText)}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+// ── TASKS ──
+const PRI={high:{l:'Υψηλή',c:'rd'},med:{l:'Μεσαία',c:'am'},low:{l:'Χαμηλή',c:'gr'}};
+function addTask(){
+  const v=document.getElementById('nt').value.trim();if(!v)return;
+  T.unshift({id:Date.now(),title:v,pri:document.getElementById('tp').value,cat:document.getElementById('tc').value,done:false,date:new Date().toLocaleDateString('el-GR')});
+  document.getElementById('nt').value='';sv();renderT();
+}
+function togT(id){const t=T.find(x=>x.id===id);if(t)t.done=!t.done;sv();renderT()}
+function delT(id){T=T.filter(x=>x.id!==id);sv();renderT()}
+function renderT(){
+  const el=document.getElementById('tlist');
+  if(!T.length){el.innerHTML='<div class="empty"><div class="empi">📋</div>Δεν υπάρχουν tasks ακόμα</div>';return}
+  el.innerHTML=T.map(t=>`<div class="card titem${t.done?' done':''}">
+    <div class="chk${t.done?' on':''}" onclick="togT(${t.id})">${t.done?'✓':''}</div>
+    <div style="flex:1;min-width:0">
+      <div class="ttitle">${esc(t.title)}</div>
+      <div class="tmeta"><span class="bdg ${PRI[t.pri].c}">${PRI[t.pri].l}</span><span class="bdg bl">${esc(t.cat)}</span><span class="tdate">${t.date}</span></div>
+    </div>
+    <button class="delbtn" onclick="delT(${t.id})">🗑</button>
+  </div>`).join('')
+}
+
+// ── IDEAS ──
+const STA={idea:{l:'💡 Ιδέα',c:'bl'},script:{l:'📝 Script',c:'am'},filming:{l:'🎬 Γύρισμα',c:'am'},editing:{l:'✂️ Editing',c:'pu'},ready:{l:'✅ Έτοιμο',c:'gr'}};
+function addIdea(){
+  const v=document.getElementById('iti').value.trim();if(!v)return;
+  I.unshift({id:Date.now(),title:v,note:document.getElementById('itn').value,status:document.getElementById('ist').value,date:new Date().toLocaleDateString('el-GR')});
+  document.getElementById('iti').value='';document.getElementById('itn').value='';sv();renderI();
+}
+function delI(id){I=I.filter(x=>x.id!==id);sv();renderI()}
+function renderI(){
+  const el=document.getElementById('ilist');
+  if(!I.length){el.innerHTML='<div class="empty"><div class="empi">💡</div>Δεν υπάρχουν ιδέες ακόμα</div>';return}
+  el.innerHTML=I.map(i=>`<div class="icard">
+    <div style="display:flex;justify-content:space-between;gap:8px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:700">${esc(i.title)}</div>
+        ${i.note?`<div style="font-size:12px;color:var(--t2);margin-top:5px;line-height:1.45">${esc(i.note)}</div>`:''}
+        <div style="display:flex;gap:6px;margin-top:8px;align-items:center"><span class="bdg ${STA[i.status].c}">${STA[i.status].l}</span><span class="tdate">${i.date}</span></div>
+      </div>
+      <button class="delbtn" onclick="delI(${i.id})">🗑</button>
+    </div>
+  </div>`).join('')
+}
+
+// ── AI ──
+const WC=`Είσαι ειδικός AI βοηθός για YouTubers που φτιάχνουν βίντεο για το World Cup 2026.
+CONTEXT: Ξεκίνησε 11 Ιουνίου 2026. 48 ομάδες, 104 αγώνες. ΗΠΑ/Καναδάς/Μεξικό.
+Τελικός 19 Ιουλίου MetLife Stadium NJ.
+Φαβορί: Ισπανία (Lamine Yamal 18χρ), Αργεντινή (Messi υπερασπίζεται τίτλο), Γαλλία, Αγγλία, Πορτογαλία.
+Trending: Lamine Yamal φαινόμενο, Trump/FIFA πολιτική, immigration tensions στις ΗΠΑ.
+Ελληνικό κοινό αγαπά: Αργεντινή/Messi, Ισπανία, Βραζιλία, Πορτογαλία/Ronaldo.
+Δίνε ΣΥΓΚΕΚΡΙΜΕΝΕΣ πρακτικές ιδέες στα ελληνικά. Χρησιμοποίησε bullet points. Να είσαι ενθουσιώδης!`;
+const GE=`Είσαι ειδικός βοηθός για YouTubers. Πρακτικές συμβουλές στα ελληνικά με bullet points.`;
+
+function gk(){return localStorage.getItem('yt_K')||''}
+function openOv(){document.getElementById('ov').classList.remove('h');const k=gk();if(k)document.getElementById('ki').value=k}
+function closeOv(){document.getElementById('ov').classList.add('h')}
+function toggleEye(){const i=document.getElementById('ki');i.type=i.type==='password'?'text':'password'}
+function saveKey(){
+  const k=document.getElementById('ki').value.trim();
+  if(!k.startsWith('sk-ant-')){alert('Το key πρέπει να ξεκινάει με sk-ant-\nΈλεγξε ότι το αντέγραψες σωστά.');return}
+  localStorage.setItem('yt_K',k);closeOv();updK();
+}
+function updK(){
+  const has=!!gk();
+  document.getElementById('kbadge').classList.toggle('h',!has);
+  document.getElementById('kbtn').textContent=has?'🔑 Αλλαγή':'🔑 Key';
+}
+function setMode(m){
+  aiMode=m;
+  document.getElementById('mwc').className='mbtn'+(m==='wc'?' on':'');
+  document.getElementById('mge').className='mbtn'+(m==='gen'?' on':'');
+  document.getElementById('qwc').style.display=m==='wc'?'grid':'none';
+  document.getElementById('qge').style.display=m==='gen'?'grid':'none';
+}
+function qp(t){document.getElementById('ap').value=t}
+async function askAI(){
+  const p=document.getElementById('ap').value.trim();if(!p)return;
+  const k=gk();if(!k){openOv();return}
+  const btn=document.getElementById('aibtn'),out=document.getElementById('aiout');
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span>Σκέφτομαι...';out.innerHTML='';
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,system:aiMode==='wc'?WC:GE,messages:[{role:'user',content:p}]})
+    });
+    const d=await r.json();
+    if(d.error)out.innerHTML=`<div class="airesp" style="color:var(--rfg)">❌ ${esc(d.error.message)}<br><br>💡 Έλεγξε το API key σου (🔑 Key)</div>`;
+    else{const tx=d.content.map(c=>c.text||'').join('');out.innerHTML=`<div class="airesp">${tx.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>')}</div>`}
+  }catch(e){out.innerHTML='<div class="airesp" style="color:var(--rfg)">❌ Σφάλμα σύνδεσης. Έλεγξε το internet σου.</div>'}
+  btn.disabled=false;btn.innerHTML='Ρώτα το AI ↗';
+}
+
+// ── MATCHES (hardcoded WC2026 data + live fetch) ──
+const WC_TEAMS={
+  'Argentina':'🇦🇷 Αργεντινή','France':'🇫🇷 Γαλλία','Spain':'🇪🇸 Ισπανία','Brazil':'🇧🇷 Βραζιλία',
+  'England':'🏴󠁧󠁢󠁥󠁮󠁧󠁿 Αγγλία','Portugal':'🇵🇹 Πορτογαλία','Germany':'🇩🇪 Γερμανία',
+  'Netherlands':'🇳🇱 Ολλανδία','Italy':'🇮🇹 Ιταλία','Belgium':'🇧🇪 Βέλγιο',
+  'USA':'🇺🇸 ΗΠΑ','Mexico':'🇲🇽 Μεξικό','Canada':'🇨🇦 Καναδάς',
+  'Morocco':'🇲🇦 Μαρόκο','Senegal':'🇸🇳 Σενεγάλη','Nigeria':'🇳🇬 Νιγηρία',
+  'Japan':'🇯🇵 Ιαπωνία','South Korea':'🇰🇷 Ν.Κορέα','Australia':'🇦🇺 Αυστραλία',
+  'Saudi Arabia':'🇸🇦 Σαουδική Αραβία','Uruguay':'🇺🇾 Ουρουγουάη','Colombia':'🇨🇴 Κολομβία',
+  'Ecuador':'🇪🇨 Εκουαδόρ','Chile':'🇨🇱 Χιλή','Peru':'🇵🇪 Περού',
+  'Switzerland':'🇨🇭 Ελβετία','Denmark':'🇩🇰 Δανία','Poland':'🇵🇱 Πολωνία',
+  'Serbia':'🇷🇸 Σερβία','Croatia':'🇭🇷 Κροατία','Turkey':'🇹🇷 Τουρκία',
+  'Ukraine':'🇺🇦 Ουκρανία','Austria':'🇦🇹 Αυστρία','Hungary':'🇭🇺 Ουγγαρία',
+  'South Africa':'🇿🇦 Ν.Αφρική','Iran':'🇮🇷 Ιράν','Costa Rica':'🇨🇷 Κόστα Ρίκα',
+  'Panama':'🇵🇦 Παναμάς','Venezuela':'🇻🇪 Βενεζουέλα','Jamaica':'🇯🇲 Τζαμάικα',
+  'Honduras':'🇭🇳 Ονδούρα','El Salvador':'🇸🇻 Ελ Σαλβαδόρ','Bolivia':'🇧🇴 Βολιβία',
+  'Paraguay':'🇵🇾 Παραγουάη','Cameroon':'🇨🇲 Καμερούν','Ghana':'🇬🇭 Γκάνα',
+  'Mali':'🇲🇱 Μάλι','Tanzania':'🇹🇿 Τανζανία','Mozambique':'🇲🇿 Μοζαμβίκη'
+};
+function tname(n){return WC_TEAMS[n]||n||'?'}
+
+function setF(f,btn){
+  mF=f;
+  document.querySelectorAll('.fbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderM();
+}
+
+async function loadMatches(){
+  const ico=document.getElementById('rico'),rbtn=document.getElementById('rbtn'),merr=document.getElementById('merr');
+  ico.classList.add('spinning');rbtn.disabled=true;merr.style.display='none';
+
+  const proxies=[
+    'https://corsproxy.io/?url=https://worldcup26.ir/get/games',
+    'https://api.allorigins.win/raw?url='+encodeURIComponent('https://worldcup26.ir/get/games'),
+    'https://api.codetabs.com/v1/proxy?quest=https://worldcup26.ir/get/games'
+  ];
+
+  let ok=false;
+  for(const url of proxies){
+    try{
+      const r=await fetch(url,{signal:AbortSignal.timeout(7000)});
+      if(!r.ok)continue;
+      const txt=await r.text();
+      let d=JSON.parse(txt);
+      if(d&&d.contents)d=JSON.parse(d.contents);
+      const arr=Array.isArray(d)?d:(d.games||d.matches||d.data||[]);
+      if(arr.length){mCache=arr;ok=true;break}
+    }catch(e){continue}
+  }
+
+  if(!ok){
+    merr.style.display='block';
+    merr.textContent='⚠️ Το API αποτελεσμάτων δεν απαντάει αυτή τη στιγμή. Δοκίμασε ξανά σε λίγα λεπτά.';
+    document.getElementById('mlist').innerHTML='<div class="empty"><div class="empi">📡</div>Δεν υπάρχει σύνδεση<br>Δοκίμασε ξανά</div>';
+  }else{
+    renderM();
+    document.getElementById('lupd').textContent='🕐 '+new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'});
+  }
+  ico.classList.remove('spinning');rbtn.disabled=false;
+}
+
+function renderM(){
+  const el=document.getElementById('mlist');
+  let list=mCache;
+  if(mF!=='all'){
+    list=mCache.filter(m=>{
+      const s=(m.status||m.state||'').toLowerCase().replace(/\s+/g,'_');
+      if(mF==='live')return['in_progress','live','1h','2h','ht','in_play','paused'].includes(s);
+      if(mF==='ft')return['completed','finished','ft','full_time','ended'].includes(s);
+      if(mF==='sched')return['scheduled','upcoming','timed','future','ns'].includes(s);
+    });
+  }
+  if(!list.length){
+    el.innerHTML='<div class="empty"><div class="empi">🏟</div>'+(mCache.length?'Κανένας αγώνας για αυτό το φίλτρο':'Πάτα Ανανέωση')+'</div>';
+    return;
+  }
+
+  // Group by date
+  const grps={};
+  list.forEach(m=>{
+    const raw=m.datetime||m.date||m.utcDate||m.match_date||m.scheduled||'';
+    const d=raw?new Date(raw):null;
+    const dk=d&&!isNaN(d)?d.toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long'}):(m.matchday||m.stage||m.round||'Αγώνες');
+    if(!grps[dk])grps[dk]=[];
+    grps[dk].push({m,d});
+  });
+
+  let html='';
+  for(const[dk,entries]of Object.entries(grps)){
+    html+=`<div class="mdh">${dk}</div>`;
+    entries.forEach(({m,d})=>{
+      // Team names — try multiple field shapes
+      const hn=m.homeTeam?.name||m.home_team?.name||m.home_team_name||m.home||m.team_home||m.team1?.name||'';
+      const an=m.awayTeam?.name||m.away_team?.name||m.away_team_name||m.away||m.team_away||m.team2?.name||'';
+
+      // Scores — try every shape
+      let hs=null,as=null;
+      if(m.homeScore!=null&&m.homeScore!==undefined){hs=m.homeScore;as=m.awayScore}
+      else if(m.home_score!=null&&m.home_score!==undefined){hs=m.home_score;as=m.away_score}
+      else if(m.score?.fullTime?.home!=null){hs=m.score.fullTime.home;as=m.score.fullTime.away}
+      else if(m.goals?.home!=null){hs=m.goals.home;as=m.goals.away}
+      else if(m.score1!=null){hs=m.score1;as=m.score2}
+      else if(m.ft!=null){const p=String(m.ft).split('-');hs=p[0]?.trim();as=p[1]?.trim()}
+      else if(m.result!=null){const p=String(m.result).split('-');hs=p[0]?.trim();as=p[1]?.trim()}
+      const hasSc=hs!==null&&hs!==undefined&&hs!=='';
+
+      const st=(m.status||m.state||m.matchStatus||'').toLowerCase().replace(/\s+/g,'_');
+      const isLive=['in_progress','live','1h','2h','ht','in_play','paused'].includes(st);
+      const isFt=['completed','finished','ft','full_time','ended'].includes(st);
+      const stLbl=isLive?'🔴 LIVE':isFt?'✅ Τελικό':'🗓 Προγρ.';
+      const stCls=isLive?'st-live':isFt?'st-ft':'st-sc';
+
+      const ko=d&&!isNaN(d)?d.toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'}):(m.time||m.kickoff||'');
+      const ven=m.stadium||m.venue||m.location||m.city||'';
+      const grp=m.group||m.stage||m.round||'';
+
+      html+=`<div class="mcard">
+        ${grp?`<div class="mgrp">${esc(grp)}</div>`:''}
+        <div class="mteams">
+          <div class="mteam">${esc(tname(hn))}</div>
+          <div class="mscr">
+            <div class="sbox${hasSc?' has':''}">${hasSc?hs:'-'}</div>
+            <div class="ssep">:</div>
+            <div class="sbox${hasSc?' has':''}">${hasSc?as:'-'}</div>
+          </div>
+          <div class="mteam rr">${esc(tname(an))}</div>
+        </div>
+        <div class="mmeta">
+          <span class="mst ${stCls}">${stLbl}</span>
+          ${ven?`<span class="mven">📍 ${esc(ven)}</span>`:''}
+          ${ko?`<span class="mtime">${ko}</span>`:''}
+        </div>
+      </div>`;
+    });
+  }
+  el.innerHTML=html;
+}
+
+// ── STATS ──
+function updSt(){
+  document.getElementById('sv1').textContent=T.length;
+  document.getElementById('sv2').textContent=T.filter(t=>t.done).length;
+  document.getElementById('sv3').textContent=I.length;
+  document.getElementById('sv4').textContent=I.filter(i=>i.status==='ready').length;
+}
+function renderStats(){
+  updSt();
+  const n=document.getElementById('notesarea');
+  const sn=localStorage.getItem('yt_N')||'';
+  if(sn&&!n.innerText)n.innerText=sn;
+  if(G>0)renderGoal();
+}
+function setGoal(){
+  const v=parseInt(document.getElementById('gti').value);
+  if(!v||v<1)return;
+  G=v;localStorage.setItem('yt_G',G);renderGoal();
+}
+function renderGoal(){
+  const rdy=I.filter(i=>i.status==='ready').length;
+  const pct=Math.min(100,Math.round(rdy/G*100));
+  document.getElementById('gbar').style.display='block';
+  document.getElementById('glbl').textContent=`${rdy}/${G} βίντεο`;
+  document.getElementById('gpct').textContent=pct+'%';
+  document.getElementById('gfill').style.width=pct+'%';
+}
+
+// ── INIT ──
+renderT();renderI();updSt();updK();
+const sn=localStorage.getItem('yt_N');
+if(sn)document.getElementById('notesarea').innerText=sn;
+if(G>0){document.getElementById('gti').value=G;renderGoal()}
+if(!gk())setTimeout(openOv,700);
+
+// Service Worker
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
